@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+
 from app.database import SessionLocal
 from app.models import Product
 
@@ -12,7 +13,9 @@ example_products = [
     },
     {
         "name": "Raf Simons 'Consumed' Hoodie (2003)",
-        "description": "Iconic archival hoodie from the 'Consumed' collection featuring oversized fit and graphic print.",
+        "description": (
+            "Iconic archival hoodie from the 'Consumed' collection featuring oversized fit and graphic print."
+        ),
         "price": 1200.00,
         "category": "Hoodies",
         "inventory": 1

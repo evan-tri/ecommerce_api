@@ -1,0 +1,18 @@
+-- term: 'vwssk', products: 50000
+Limit  (cost=61.86..61.87 rows=5 width=74) (actual time=0.015..0.016 rows=1 loops=1)
+  Buffers: shared hit=11
+  ->  Sort  (cost=61.86..61.87 rows=5 width=74) (actual time=0.015..0.015 rows=1 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=11
+        ->  Bitmap Heap Scan on products  (cost=43.02..61.80 rows=5 width=74) (actual time=0.013..0.013 rows=1 loops=1)
+              Recheck Cond: ((name)::text ~~* '%vwssk%'::text)
+              Heap Blocks: exact=1
+              Buffers: shared hit=11
+              ->  Bitmap Index Scan on ix_products_name_trgm  (cost=0.00..43.02 rows=5 width=0) (actual time=0.006..0.006 rows=1 loops=1)
+                    Index Cond: ((name)::text ~~* '%vwssk%'::text)
+                    Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.089 ms
+Execution Time: 0.027 ms

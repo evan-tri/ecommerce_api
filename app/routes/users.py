@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+
+from app.auth_utils import register_user
 from app.database import get_db
 from app.schemas import UserCreate
-from app.auth_utils import register_user
 
 router = APIRouter()
 

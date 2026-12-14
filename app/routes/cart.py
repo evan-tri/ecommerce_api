@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
+from app import models
+from app.auth_utils import get_current_user
 from app.database import get_db
 from app.models import Cart, CartItem, Product
-from app.schemas import AddToCartRequest, RemoveFromCartRequest  
-from app.auth_utils import get_current_user
-from app import models
+from app.schemas import AddToCartRequest, RemoveFromCartRequest
 
 router = APIRouter(prefix="/cart", tags=["cart"])
 
@@ -16,11 +17,11 @@ def add_to_cart(request: AddToCartRequest, db: Session = Depends(get_db), user=D
         db.add(cart)
         db.commit()
         db.refresh(cart)
-    
+
     product = db.query(Product).filter(Product.id == request.product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
-    
+
     cart_item = db.query(CartItem).filter_by(cart_id=cart.id, product_id=product.id).first()
 
     if cart_item:
@@ -49,23 +50,23 @@ def remove_from_cart(request: RemoveFromCartRequest, db:Session = Depends(get_db
     cart = db.query(models.Cart).filter_by(user_id=user.id, is_active=True).first()
     if not cart:
         raise HTTPException(status_code=404, detail="Cart not found")
-    
+
     cart_item = db.query(models.CartItem).filter_by(cart_id=cart.id, product_id=request.product_id).first()
     if not cart_item:
         raise HTTPException(status_code=404, detail="Prouct not in cart")
-    
+
     db.delete(cart_item)
     db.commit()
     return {"message": "Product removed from cart"}
 
 @router.get("/view")
 def view_cart(db: Session = Depends(get_db), user = Depends(get_current_user)):
-    cart = db.query(Cart).filter(Cart.user_id == user.id, Cart.is_active == True).first()
+    cart = db.query(Cart).filter(Cart.user_id == user.id, Cart.is_active).first()
     if not cart or not cart.items:
         return {"message": "Cart is empty"}
-    
+
     cart_details = []
-    
+
     for item in cart.items:
         cart_details.append({
             "product_id": item.product.id,
@@ -82,4 +83,4 @@ def view_cart(db: Session = Depends(get_db), user = Depends(get_current_user)):
         "items": cart_details,
         "total_price": total
     }
-    
+

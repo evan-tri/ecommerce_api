@@ -1,4 +1,5 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
 
 class UserCreate(BaseModel):
     username: str
@@ -16,14 +17,14 @@ class ProductBase(BaseModel):
     inventory: int
 
 class ProductOut(ProductBase):
-    id: int
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        orm_mode = True
+    id: int
+    category: str | None = None
 
 class AddToCartRequest(BaseModel):
     product_id: int
-    quantity: int = 1
+    quantity: int = Field(1, gt=0, le=1000)
 
 class RemoveFromCartRequest(BaseModel):
     product_id: int
@@ -33,5 +34,9 @@ class ProductCreate(ProductBase):
     inventory: int
 
 class ProductUpdate(BaseModel):
-    price: float | None = None
-    inventory: int | None = None
+    # Inventory changes are relative (restock +n, write-off -n) and applied atomically, so they compose with
+    # concurrent checkout decrements. An absolute "set inventory to X" would overwrite them (lost update).
+    model_config = ConfigDict(extra="forbid")
+
+    price: float | None = Field(None, ge=0)
+    inventory_delta: int | None = None
