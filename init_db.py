@@ -1,5 +1,6 @@
-from app.database import engine, Base
-from app import models
+from app.database import engine
+from app.db_init import init_db
 
-#Base.metadata.drop_all(bind=engine)
-Base.metadata.create_all(bind=engine)
+if __name__ == "__main__":
+    init_db(engine)
+    print("database initialised")

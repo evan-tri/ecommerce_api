@@ -1,10 +1,11 @@
-from app.models import User
-from app.database import SessionLocal
 import bcrypt
+
+from app.database import SessionLocal
+from app.models import User
 
 db = SessionLocal()
 
-hashed_pw = bcrypt.hashpw("adminpassword".encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+hashed_pw = bcrypt.hashpw(b"adminpassword", bcrypt.gensalt()).decode('utf-8')
 
 admin_user = User(
     username="admin",

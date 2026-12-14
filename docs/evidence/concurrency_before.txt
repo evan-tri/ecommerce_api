@@ -1,0 +1,67 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________________________ test_no_oversell_last_items _________________________
+
+live_server = 'http://127.0.0.1:52877'
+db = <sqlalchemy.orm.session.Session object at 0x000001E3A80317F0>
+make_user = <function make_user.<locals>._make at 0x000001E3A809FEC0>
+make_product = <function make_product.<locals>._make at 0x000001E3A80C0040>
+add_to_cart = <function add_to_cart.<locals>._add at 0x000001E3A80C0180>
+
+    def test_no_oversell_last_items(live_server, db, make_user, make_product, add_to_cart):
+        stock, buyers = 5, 20
+        product = make_product(inventory=stock)
+        headers = []
+        for _ in range(buyers):
+            user, h = make_user()
+            add_to_cart(user, product, 1)
+            headers.append(h)
+    
+        codes = _fire(live_server, headers)
+    
+        db.expire_all()
+        final_stock = db.get(Product, product.id).inventory
+        orders = db.query(Order).count()
+>       assert codes.count(201) == stock, f"expected exactly {stock} successes, got {codes.count(201)}: {sorted(codes)}"
+E       AssertionError: expected exactly 5 successes, got 20: [201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201]
+E       assert 20 == 5
+E        +  where 20 = <built-in method count of list object at 0x000001E3A817A300>(201)
+E        +    where <built-in method count of list object at 0x000001E3A817A300> = [201, 201, 201, 201, 201, 201, ...].count
+
+tests\test_concurrency.py:41: AssertionError
+________________ test_no_oversell_multi_product_multi_quantity ________________
+
+live_server = 'http://127.0.0.1:52877'
+db = <sqlalchemy.orm.session.Session object at 0x000001E3A7F177A0>
+make_user = <function make_user.<locals>._make at 0x000001E3A80FA020>
+make_product = <function make_product.<locals>._make at 0x000001E3A809FB00>
+add_to_cart = <function add_to_cart.<locals>._add at 0x000001E3A809FF60>
+
+    def test_no_oversell_multi_product_multi_quantity(live_server, db, make_user, make_product, add_to_cart):
+        a = make_product(inventory=10, name="A")
+        b = make_product(inventory=7, name="B")
+        buyers = 12
+        headers = []
+        for _ in range(buyers):
+            user, h = make_user()
+            add_to_cart(user, a, 2)
+            add_to_cart(user, b, 1)
+            headers.append(h)
+    
+        codes = _fire(live_server, headers)
+    
+        db.expire_all()
+        sa, sb = db.get(Product, a.id).inventory, db.get(Product, b.id).inventory
+        ok = codes.count(201)
+        assert set(codes) <= {201, 409}, f"no 500s/deadlocks allowed: {sorted(codes)}"
+        assert sa >= 0 and sb >= 0, f"negative stock: a={sa} b={sb}"
+>       assert ok == min(10 // 2, 7), f"expected exactly 5 successes, got {ok}: {sorted(codes)}"
+E       AssertionError: expected exactly 5 successes, got 12: [201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201]
+E       assert 12 == 5
+E        +  where 5 = min((10 // 2), 7)
+
+tests\test_concurrency.py:65: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_concurrency.py::test_no_oversell_last_items - AssertionErro...
+FAILED tests/test_concurrency.py::test_no_oversell_multi_product_multi_quantity
+2 failed in 7.77s

@@ -1,0 +1,13 @@
+-- term: 'vwssk', products: 50000
+Limit  (cost=1303.06..1303.07 rows=5 width=74) (actual time=19.195..19.196 rows=1 loops=1)
+  Buffers: shared hit=678
+  ->  Sort  (cost=1303.06..1303.07 rows=5 width=74) (actual time=19.194..19.195 rows=1 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=678
+        ->  Seq Scan on products  (cost=0.00..1303.00 rows=5 width=74) (actual time=14.380..19.188 rows=1 loops=1)
+              Filter: ((name)::text ~~* '%vwssk%'::text)
+              Rows Removed by Filter: 49999
+              Buffers: shared hit=678
+Planning Time: 0.163 ms
+Execution Time: 19.210 ms
